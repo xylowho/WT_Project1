@@ -1,0 +1,2 @@
+-- Requests migration removed
+-- The requests feature has been removed from the project; this migration is intentionally left empty.

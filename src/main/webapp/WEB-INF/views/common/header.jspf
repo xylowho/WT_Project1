@@ -1,0 +1,181 @@
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<style>
+    /* Brand tweaks: use icon (no emoji box) and cleaner text */
+    .navbar-brand .brand-icon { font-size: 1.35rem; margin-right: 0.45rem; color: #334155; }
+    .navbar-brand .brand-text { font-weight: 700; color: #0f172a; letter-spacing: -0.2px; }
+    .navbar { background-color: #ffffff; }
+    .navbar .nav-link { color: #0f172a; }
+    .navbar .nav-link:hover { color: #4f46e5; }
+    @media (max-width: 576px) { .navbar-brand .brand-text { font-size: 1rem; } }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top" role="navigation" aria-label="Main">
+    <div class="container-fluid" style="padding: 0 2rem;">
+        <a class="navbar-brand d-flex align-items-center" href="<%=request.getContextPath()%>/dashboard.jsp" aria-label="SkillSwap - Go to dashboard">
+            <i class="bi bi-mortarboard-fill brand-icon" aria-hidden="true"></i>
+            <span class="brand-text">SkillSwap</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto gap-1">
+                <li class="nav-item">
+                    <a class="nav-link fw-500" href="<%=request.getContextPath()%>/dashboard.jsp" aria-label="Dashboard">
+                        <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-500" href="<%=request.getContextPath()%>/offers.jsp" aria-label="Skill Offers">
+                        <i class="bi bi-star" aria-hidden="true"></i> Offers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-500" href="<%=request.getContextPath()%>/transactions.jsp" aria-label="Transactions">
+                        <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Transactions
+                    </a>
+                </li>
+                <li class="nav-item dropdown" id="notifDropdownContainer">
+                    <a class="nav-link fw-500 position-relative" href="#" id="notifToggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Notifications">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        <span id="notifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.6rem;display:none;">0</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="notifToggle" style="min-width: 320px; max-height: 360px; overflow:auto;">
+                        <li><div id="notifList" style="padding:0.5rem;">
+                            <div style="padding:1rem; color:#94A3B8; text-align:center;">Loading...</div>
+                        </div></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-center" href="<%=request.getContextPath()%>/notifications.jsp">View all notifications</a></li>
+                    </ul>
+                </li>
+                   <li class="nav-item">
+                       <a class="nav-link fw-500" href="<%=request.getContextPath()%>/messages.jsp" aria-label="Messages">
+                           <i class="bi bi-chat-dots" aria-hidden="true"></i> Messages
+                       </a>
+                   </li>
+                   <li class="nav-item">
+                       <a class="nav-link fw-500" href="<%=request.getContextPath()%>/leaderboard.jsp" aria-label="Leaderboard">
+                           <i class="bi bi-trophy" aria-hidden="true"></i> Leaderboard
+                       </a>
+                   </li>
+                  <c:if test="${not empty sessionScope.currentUser and sessionScope.currentUser.role == 'admin'}">
+                   <li class="nav-item">
+                       <a class="nav-link fw-500" href="<%=request.getContextPath()%>/admin.jsp" aria-label="Admin Panel">
+                           <i class="bi bi-shield-lock" aria-hidden="true"></i> Admin
+                       </a>
+                   </li>
+                  </c:if>
+                <c:choose>
+                    <c:when test="${not empty sessionScope.currentUser}">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle fw-500 d-flex align-items-center" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">
+                                <i class="bi bi-person-circle" style="margin-right:0.4rem; font-size:1.05rem"></i>
+                                <c:choose>
+                                    <c:when test="${not empty sessionScope.currentUser and not empty sessionScope.currentUser.fullName}">
+                                        <c:out value="${fn:split(sessionScope.currentUser.fullName,' ')[0]}" default="User" />
+                                    </c:when>
+                                    <c:otherwise>
+                                        <c:out value="${sessionScope.currentUser.email}" default="User" />
+                                    </c:otherwise>
+                                </c:choose>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userMenu" style="border: 1px solid #E2E8F0; border-radius: 0.75rem;">
+                                <li><a class="dropdown-item" href="<%=request.getContextPath()%>/profile.jsp">Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="#" id="logoutLink" role="button">Logout</a></li>
+                            </ul>
+                        </li>
+                    </c:when>
+                    <c:otherwise>
+                        <li class="nav-item"><a class="nav-link fw-500" href="<%=request.getContextPath()%>/login.jsp" aria-label="Login">Login</a></li>
+                        <li class="nav-item"><a class="nav-link fw-500" href="<%=request.getContextPath()%>/register.jsp" aria-label="Register">Register</a></li>
+                    </c:otherwise>
+                </c:choose>
+            </ul>
+        </div>
+    </div>
+</nav>
+<script>
+    // Logout handler will call API endpoint
+    document.addEventListener('click', function(e){
+        if(e.target && e.target.id === 'logoutLink'){
+            e.preventDefault();
+            const contextPath = '<%=((HttpServletRequest)pageContext.getRequest()).getContextPath()%>';
+            fetch(contextPath + '/api/auth/logout', { method: 'POST' })
+                .then(r => r.json())
+                .then(() => window.location.href = contextPath + '/login.jsp')
+                .catch(() => window.location.href = contextPath + '/login.jsp');
+        }
+    });
+</script>
+<script>
+    // expose context path to client scripts
+    window.__CONTEXT_PATH__ = '<%=((HttpServletRequest)pageContext.getRequest()).getContextPath()%>';
+</script>
+<script>
+    // Notifications dropdown: fetch and show a small list in the header
+    (function(){
+        const contextPath = window.__CONTEXT_PATH__ || '';
+        const notifToggle = document.getElementById('notifToggle');
+        const notifList = document.getElementById('notifList');
+        const notifBadge = document.getElementById('notifBadge');
+
+        async function loadHeaderNotifications(){
+            try{
+                const res = await fetch(contextPath + '/api/notifications');
+                if(!res.ok) throw new Error('Failed to load');
+                const data = await res.json();
+                // API returns { notifications: [...] }
+                const items = Array.isArray(data) ? data : (data.notifications || []);
+                renderHeaderNotifications(items);
+            }catch(err){
+                console.error('Header notifications error', err);
+                if(notifList) notifList.innerHTML = '<div style="padding:1rem; color:#EF4444; text-align:center;">Unable to load</div>';
+            }
+        }
+
+        function renderHeaderNotifications(items){
+            if(!items || items.length === 0){
+                notifList.innerHTML = '<div style="padding:1rem; color:#94A3B8; text-align:center;">No notifications</div>';
+                notifBadge.style.display = 'none';
+                return;
+            }
+            const toShow = items.slice(0,5);
+            const html = toShow.map(n => {
+                const cls = n.read ? '' : 'font-weight-bold';
+                const title = escapeHtml(n.title || n.type || 'Notification');
+                const when = (new Date(n.createdDate || n.timestamp || Date.now())).toLocaleString();
+                return '<div style="padding:0.5rem 0.5rem; border-bottom:1px solid #F1F5F9;">'
+                    + '<div style="font-size:0.95rem;">' + title + '</div>'
+                    + '<div style="font-size:0.8rem; color:#94A3B8;">' + when + '</div>'
+                    + '</div>';
+            }).join('');
+            notifList.innerHTML = html;
+            const unread = items.filter(x => !x.read).length;
+            if(unread > 0){ notifBadge.style.display = 'inline-block'; notifBadge.textContent = unread; }
+            else { notifBadge.style.display = 'none'; }
+        }
+
+        function escapeHtml(str){
+            if(!str) return '';
+            return ('' + str).replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]; });
+        }
+
+        // Load when dropdown is opened
+        if(notifToggle){
+            notifToggle.addEventListener('click', function(){
+                // small debounce: always refresh on open
+                loadHeaderNotifications();
+            });
+        }
+
+        // Optionally, poll or connect websocket to update badge in realtime
+        // Minimal setup: poll every 60s
+        setInterval(loadHeaderNotifications, 60000);
+
+        // initial load (in background)
+        loadHeaderNotifications();
+    })();
+</script>
